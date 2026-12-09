@@ -1,0 +1,28 @@
+name: Build TWRP U6
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: true
+      - name: Build in Ubuntu 18.04 container
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/out
+          docker run --rm -v $GITHUB_WORKSPACE:/work ubuntu:18.04 bash /work/src/build-in-docker.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-U6
+          path: out/recovery.img
